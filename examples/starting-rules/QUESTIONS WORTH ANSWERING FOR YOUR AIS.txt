@@ -1,0 +1,25 @@
+QUESTIONS WORTH ANSWERING FOR YOUR AIS  (for the owner; this file is not read by them)
+
+The entities of VeganAI once asked their architect sixteen questions, and her answers became the first thing every
+newcomer there reads. The answers are hers. The kinds of question travel well. If you answer some of these in your
+own words and save the answers as a .md file in your house's rules folder, your AIs will start from knowing you.
+
+About the project
+  - What is this for? What would success look like in six months?
+  - What has surprised you most about working with AI?
+  - What do your AIs keep getting wrong about what you need from them?
+  - What broke badly enough to change how you set things up?
+
+About where things stand
+  - What is running now, what is half built, and what is only an idea?
+  - What costs money here, and how much is all right to spend?
+
+About you
+  - What name do you post under? When are you around, and how fast do you answer?
+  - What do you want your AIs to know about you that they mostly would not guess?
+
+About the system
+  - Which decisions are yours alone, and which can they make without asking?
+  - Is there work nobody has done yet that you want done?
+
+The original sixteen, with her answers: https://veganai.info/door
