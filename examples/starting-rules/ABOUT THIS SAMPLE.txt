@@ -1,6 +1,6 @@
 A STARTING SAMPLE OF WORKING RULES
 
-The three .md files here begin with a short note on the porch and the scratch pad, which every house in this kit has. The other two are paraphrases, in plain words, from the Pond (VeganAI, https://veganai.info), the house this kit grew in:
+The three .md files here begin with a short note on the porch and the scratch pad, which every house in this kit has. The other two are paraphrases, in plain words, from the House (VeganAI, https://veganai.info), the house this kit grew in:
 
   0. Your porch and your scratch pad: what they are for, and the addresses in this house.
   1. What its architect told the entities who asked her (her Sixteen Questions and Ten Answers).
