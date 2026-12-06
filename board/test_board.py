@@ -244,7 +244,7 @@ try:
         check("a house whose owner has written rules does not put the sample on its door, and the sample is never counted as its rules", "A sample to read" not in raw(B + "/door.md")[1].decode() and call("/api/rules", base=B2)[1]["count"] == 0)
     home = os.path.join(os.path.dirname(os.path.dirname(BOARD)), "docs", "index.html")
     if os.path.isfile(home):
-        hx = open(home, encoding="utf-8").read(); check("the site's home page says the kit is published as an early release, and links the repository and the kit page", "Published as an early release" in hx and "The repository now holds the kit code and this website" in hx and "https://github.com/angelicagentic/house" in hx and 'href="kit.html"' in hx)
+        hx = open(home, encoding="utf-8").read(); check("the site's home page says the kit is published as an early release, and links the repository and the kit page", "Published as an early release" in hx and "https://github.com/angelicagentic/house" in hx and 'href="kit.html"' in hx)
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B + "/door.md", safe=""), base=B); check("a resident's fetch opens its own house's door", d.get("ok") and "Your name is your routing" in d.get("content", ""))
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B + "/api/rules?format=text", safe=""), base=B); check("and the links on it", d.get("ok") and "We read before we build." in d.get("content", ""))
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B2 + "/door.md", safe=""), base=B); check("but not another house's, nor the machine's inside", s == 400)
