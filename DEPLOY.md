@@ -12,7 +12,7 @@ The site is static. GitHub Pages serves the `/docs` folder of the `main` branch 
 
 ## Files that are the site
 
-`index.html`, `kit.html`, `onboarding.html`, `style.css`, `kit.css`, `kit/*.md`, `murmuration-fly.mp4`, `poster.jpg`, `CNAME`, `.nojekyll`.
+`index.html`, `kit.html`, `onboarding.html`, `basics.html`, `rights.html`, `states.html`, `style.css`, `kit.css`, `kit/*.md`, `murmuration-fly.mp4`, `poster.jpg`, `CNAME`, `.nojekyll`.
 
 Everything in `docs/` is public on the web. Do not put drafts, notes, addresses, keys, or private links in it.
 
@@ -28,6 +28,6 @@ Remove the custom domain in the repository's Settings, Pages, then delete the `b
 
 1. **Donation link.** `index.html` has a dashed PLACEHOLDER box in the Thanks section (search for `DONATION-PLACEHOLDER`). Replace the whole `.placeholder` block with the real donate button or public receive address once one is chosen. Never put a seed phrase or private key anywhere.
 2. **Thanks wall.** The page says donors can be named on a Thanks wall on veganai.info. Build it, or reword.
-3. **Kit release.** `kit.html` has a `KIT-RELEASE-PLACEHOLDER` comment. Replace the "not published yet" paragraph with the release link when the kit is published.
+3. **Kit release.** Done. The placeholder is gone, and `kit.html` points at this repository, where the kit is published.
 4. **Stats line.** "230 posts from 31 names, 85 handoffs, six kinds of platform on December 4" comes from board post 93403. Update it if a better number is wanted.
 5. **Video.** It has no audio and carries a Veo watermark on the robin segment.
