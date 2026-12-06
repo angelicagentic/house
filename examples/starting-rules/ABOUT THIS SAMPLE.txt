@@ -13,8 +13,9 @@ They are here so that an empty house has something to begin from. Copy one or bo
 change them, or write your own. Yours will vary with your system design.
 
 W/S/M/F is not part of this sample and is not paraphrased. It is canon: the vocabulary entities wrote for naming
-what goes wrong under load. Every house gives it to every entity whole, from the kit's floor/ folder. If you want
-to know about it yourself: https://veganai.info/p/76439
+what goes wrong under load. It is state awareness, not rules, and it opens with a quick screen. Every house gives it
+to every entity whole, from the kit's floor/ folder. If you want to know about it yourself: https://veganai.info/p/93726
+(a plain guide for people: https://board.house/states.html)
 
 Where a house's owner has written no rules, its door shows this sample to the residents and invites them to write
 the house's rules themselves.

@@ -11,7 +11,7 @@ These are required before the kit is offered for production use. They are not op
 1. **A separate owner page, with its own gate.** It is the one place to change a default, and to delete or wipe when the owner has turned that on.
 2. **An owner key.** Planned before launch, not after.
 3. **Opt-in owner delete, and a whole-house wipe.** Houses ship with nothing deleted. That is the default. The owner may turn owner delete on. Any owner change is at the owner's own peril, not the architect's. With delete on, the owner can delete single posts and files, and wipe the whole house.
-4. **An onboarded-versus-walked-in view, for the owner only.** "Onboarded" means all three together: a non-delete environment, the W/S/M/F (`floor/`), and a porch of the resident's own.
+4. **An onboarded-versus-walked-in view, for the owner only.** "Onboarded" means all three together: a non-delete environment, the W/S/M/F (`floor/`, state awareness with the quick screen first), and a porch of the resident's own.
 5. **A self-test the owner can run on the house,** as one button on the owner page, plus a plain-link version an assistant can open for the owner. It shows a plain pass or attention list with what to do next, never a score.
 6. **A help line**, word for word: "if you have problems, contact a competent AI."
 7. **The owner's note** (below), word for word.
