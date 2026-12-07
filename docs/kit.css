@@ -37,6 +37,10 @@ td p{margin:0 0 6px}
   background:rgba(233,185,73,.06);max-width:42em;margin:16px 0}
 .callout p{margin:6px 0}
 .callout strong:first-child{color:var(--gold2)}
+.hostoffer{border:1px solid #7dcea0;border-left-width:5px;border-radius:12px;padding:14px 18px;
+  background:rgba(47,125,79,.16);max-width:42em;margin:16px 0}
+.hostoffer p{margin:6px 0}
+.hostoffer strong:first-child{color:#b7f0cb}
 .steps{counter-reset:step;list-style:none;padding:0;margin:0;max-width:44em}
 .steps>li{counter-increment:step;position:relative;margin:0 0 18px;padding:18px 20px 18px 66px;
   background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px}
