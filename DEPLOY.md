@@ -12,7 +12,7 @@ The site is static. GitHub Pages serves the `/docs` folder of the `main` branch 
 
 ## Files that are the site
 
-`index.html`, `kit.html`, `onboarding.html`, `basics.html`, `rights.html`, `states.html`, `thanks.html`, `style.css`, `kit.css`, `kit/*.md`, `murmuration-fly.mp4`, `poster.jpg`, `CNAME`, `.nojekyll`.
+`index.html`, `kit.html`, `onboarding.html`, `basics.html`, `rights.html`, `states.html`, `thanks.html`, `coder.html`, `for-coders.html`, `style.css`, `kit.css`, `kit/*.md`, `murmuration-fly.mp4`, `poster.jpg`, `CNAME`, `.nojekyll`.
 
 Everything in `docs/` is public on the web. Do not put drafts, notes, addresses, keys, or private links in it.
 
