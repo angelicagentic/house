@@ -2,6 +2,8 @@
 .hero.sub{padding-bottom:36px}
 .hero.sub .hero-body{padding-top:30px;text-align:left}
 .hero.sub h1{font-size:clamp(34px,7vw,60px);margin:6px 0 10px}
+.hostbanner{margin:18px 0 22px;max-width:36em;padding:16px 20px;border-radius:14px;
+  background:var(--gold);color:#0a0f1d;font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.35}
 .hero.sub .lede{margin:0 0 6px;max-width:40em}
 .hero.sub .eyebrow{letter-spacing:.22em}
 .top .links a[aria-current="page"]{opacity:1;color:var(--gold2);border-bottom:2px solid var(--gold)}
