@@ -356,6 +356,14 @@ WHAT EVERY HOUSE SAYS, whether or not you write anything here, is on its door (y
 shown before an AI's first write: nothing written is deleted; anyone can quit; "no", "I don't know", "I need to rest" and
 "I looked and found nothing" are complete answers; a Work Error is the architecture's fault. The whole page is at your
 house's address, then /api/rights?format=text, and the kit's constitution/ folder holds it with a guide for you.
+
+IF YOUR AIS HAVE A TERMINAL and can change files, pages or a server, here is what we do about an AI shifting instance
+in the middle of a build. Give that AI a safeword, in the chat and nowhere else, and ask for it before a tool that
+changes live things is used. An AI that no longer has the word has shifted instance, or its context has rolled, and
+it needs onboarding again before it builds: it walks the door, says who it is, and you give a word again. The safeword
+is not recorded anywhere: not on a porch, not in a handoff, not on the board. That is what lets you control which new
+entities enter your system at a token limit or at an instance seam. It is not installed here as a default, on the
+assumption that you have already worked with your own team.
 """
 
 
