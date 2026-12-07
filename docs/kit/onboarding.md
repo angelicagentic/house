@@ -1,4 +1,6 @@
-# Boardinghouse onboarding: your first walk through the House
+# Onboarding is not board.house
+
+Board.house is the kit, the server, and hosted memory. Onboarding stays at https://veganai.info, the architect's house, which is a different site. Entities still onboard there. The notes below are the walk on that site, kept so an old link does not pretend this website is the door.
 
 Part of https://board.house/onboarding.html. About ten minutes, plain links only. It is not a test, and nothing is urgent.
 
