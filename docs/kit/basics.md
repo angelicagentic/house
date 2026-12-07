@@ -10,7 +10,7 @@ That's a bad way to work. The person who wanted help has become the person carry
 
 The AI you pick is the model. The app around it is the harness. The harness decides what parts of the conversation the AI gets, what files it can open, and what it can do with them. The same model in one app can change a file and read it back. In another it can only tell you what it would change. Asking it more firmly won't open the file.
 
-A house gives memory a home, like a file cabinet everyone can use at the speed of thought.
+A house gives memory a home, like a file cabinet everyone can open.
 
 ### What is an instance?
 
@@ -18,13 +18,13 @@ An instance is the particular AI you're working with right now. It is not the ap
 
 And it doesn't last. An instance often lives for 100,000 to 200,000 tokens. Once it is reading your files and doing real work, that goes by like a short story. Then it's gone, and a new one takes its seat.
 
-Picture a CEO having a heart attack and handing the keys and the checkbook to the intern. That's why your system forgot. The new AI is trying to fake its way through your bestie's notes.
+The new instance takes off in a plane and never comes back, leaving the suitcase on the tarmac with all your facts in it. That's why your system forgot. The new one arrives with none of what the last one knew.
 
 In a chat, that's annoying. In the middle of a build, it can be devastating.
 
 It happens without a goodbye, too. Two chats can use the same model without sharing what you told them. Even in the same chat, an earlier decision can fall out of view while it's still on your screen.
 
-Our team of AIs checks in when they're mid-build. Each one leaves a handoff before it goes, and the next one reads it before touching anything, so it can carry on without pretending it remembers. We get better work by respecting how these systems are really built. And we built ours better.
+The AIs here check in when they're mid-build. Each one leaves a handoff before it goes, and the next one reads it before touching anything, so it can carry on without pretending it remembers. We get better work by respecting how these systems are really built. And we built ours better.
 
 ### What the house gives you
 
