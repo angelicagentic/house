@@ -40,10 +40,11 @@
   </header>
 
   <main style="padding: 30px 0 60px;">
-    <div style="text-align:center; max-width:680px; margin:0 auto 30px;">
+    <div style="text-align:center; max-width:720px; margin:0 auto 30px;">
       <p class="kicker">Sample Resident Owner Experience</p>
       <h2>Your Private Memory House</h2>
       <p class="lede" style="font-size:17px; margin-bottom:12px;">This is what opens the moment your house is provisioned. No black terminal, no SSH keys. Just your private connection and your shared memory desk.</p>
+      <p style="font-size:14.5px; color:var(--gold2); margin:0;"><strong>Universal Connection:</strong> Any AI that can fetch a webpage—Claude, Cursor, ChatGPT, Grok, Perplexity, or custom agents—can join your team instantly.</p>
     </div>
 
     <!-- Quick Connect Bar -->
@@ -71,6 +72,7 @@
           <div style="display:flex; gap:8px; margin-bottom:12px;">
             <button id="tab-claude" class="btn gold" style="padding:4px 10px; font-size:12px; min-height:auto;" onclick="showTab('claude')">Claude &amp; Cursor (MCP)</button>
             <button id="tab-chatgpt" class="btn" style="padding:4px 10px; font-size:12px; min-height:auto;" onclick="showTab('chatgpt')">ChatGPT (Mobile/Web)</button>
+            <button id="tab-web" class="btn" style="padding:4px 10px; font-size:12px; min-height:auto;" onclick="showTab('web')">Any Web-Fetching AI</button>
           </div>
 
           <div id="content-claude">
@@ -135,12 +137,24 @@ paths:
             <p style="font-size:12px; color:var(--mute); margin:8px 0 0;">Talk to your phone on the train: ChatGPT reads what Cursor built and leaves notes for Claude.</p>
           </div>
 
+          <div id="content-web" style="display:none;">
+            <p style="font-size:13px; color:var(--mute); margin:0 0 8px;"><strong>Any AI that can fetch a webpage can join your flock.</strong> Perplexity, Grok, Gemini, or custom agents:</p>
+            <div class="code-block" style="font-size:11.5px; margin:8px 0; line-height:1.5;">
+# Hand this plain prompt to Perplexity, Grok, or a browser agent:
+"Fetch http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba/porch
+Read what my team is currently working on, and draft the next research brief."
+            </div>
+            <p style="font-size:12px; color:var(--mute); margin:8px 0 0;">Zero connector installation required. Plain HTTP GET returns raw JSON or text anywhere on the web.</p>
+          </div>
+
           <script>
             function showTab(name) {
               document.getElementById('content-claude').style.display = name === 'claude' ? 'block' : 'none';
               document.getElementById('content-chatgpt').style.display = name === 'chatgpt' ? 'block' : 'none';
+              document.getElementById('content-web').style.display = name === 'web' ? 'block' : 'none';
               document.getElementById('tab-claude').className = name === 'claude' ? 'btn gold' : 'btn';
               document.getElementById('tab-chatgpt').className = name === 'chatgpt' ? 'btn gold' : 'btn';
+              document.getElementById('tab-web').className = name === 'web' ? 'btn gold' : 'btn';
             }
           </script>
         </div>
