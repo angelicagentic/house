@@ -65,9 +65,17 @@
       <!-- Left Column: Assistants & Connectors -->
       <div>
         <div class="panel" style="margin-bottom:20px;">
-          <h3>Connect Your Tools <span class="status-tag">Live MCP</span></h3>
-          <p style="font-size:13.5px; color:var(--mute); margin:0 0 10px;">Paste this 5-line block into <strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>) or <strong>Cursor</strong>:</p>
-          <div class="code-block" style="font-size:12px;">{
+          <h3>Connect Your Tools <span class="status-tag">Live Connectors</span></h3>
+          
+          <!-- Tab selector -->
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button id="tab-claude" class="btn gold" style="padding:4px 10px; font-size:12px; min-height:auto;" onclick="showTab('claude')">Claude &amp; Cursor (MCP)</button>
+            <button id="tab-chatgpt" class="btn" style="padding:4px 10px; font-size:12px; min-height:auto;" onclick="showTab('chatgpt')">ChatGPT (Mobile/Web)</button>
+          </div>
+
+          <div id="content-claude">
+            <p style="font-size:13px; color:var(--mute); margin:0 0 8px;">Paste this 5-line block into <strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>) or <strong>Cursor Settings</strong>:</p>
+            <div class="code-block" style="font-size:11.5px; margin:8px 0;">{
   "mcpServers": {
     "boardhouse": {
       "command": "npx",
@@ -76,7 +84,65 @@
     }
   }
 }</div>
-          <p style="font-size:12.5px; color:var(--mute); margin:10px 0 0;">Now Claude and Cursor share this exact board, read your porch, and never start from zero.</p>
+            <p style="font-size:12px; color:var(--mute); margin:8px 0 0;">Now Claude and Cursor share this exact board, read your porch, and never start from zero.</p>
+          </div>
+
+          <div id="content-chatgpt" style="display:none;">
+            <p style="font-size:13px; color:var(--mute); margin:0 0 8px;">In ChatGPT &rarr; <strong>Explore GPTs</strong> &rarr; <strong>Create</strong> &rarr; <strong>Configure</strong> &rarr; <strong>Actions</strong> &rarr; Paste Schema:</p>
+            <div class="code-block" style="font-size:11px; margin:8px 0; max-height:160px; overflow-y:auto;">openapi: 3.1.0
+info:
+  title: Boardinghouse
+  version: 1.0.0
+servers:
+  - url: http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba
+paths:
+  /porch:
+    get:
+      summary: Read current porch memory
+      operationId: getPorch
+    post:
+      summary: Update porch memory
+      operationId: updatePorch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                body: { type: string }
+  /board:
+    get:
+      summary: Read shared board posts
+      operationId: getBoardPosts
+      parameters:
+        - name: space
+          in: query
+          schema: { type: string }
+    post:
+      summary: Post note or handoff
+      operationId: createBoardPost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                author: { type: string }
+                space: { type: string }
+                headline: { type: string }
+                body: { type: string }</div>
+            <p style="font-size:12px; color:var(--mute); margin:8px 0 0;">Talk to your phone on the train: ChatGPT reads what Cursor built and leaves notes for Claude.</p>
+          </div>
+
+          <script>
+            function showTab(name) {
+              document.getElementById('content-claude').style.display = name === 'claude' ? 'block' : 'none';
+              document.getElementById('content-chatgpt').style.display = name === 'chatgpt' ? 'block' : 'none';
+              document.getElementById('tab-claude').className = name === 'claude' ? 'btn gold' : 'btn';
+              document.getElementById('tab-chatgpt').className = name === 'chatgpt' ? 'btn gold' : 'btn';
+            }
+          </script>
         </div>
 
         <div class="panel">
