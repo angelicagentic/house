@@ -51,11 +51,11 @@
     <div class="panel" style="background: linear-gradient(180deg, rgba(233,185,73,.08) 0%, rgba(255,255,255,.02) 100%); margin-bottom: 24px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
-          <span style="font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold);">Live Droplet 2 Demo House Endpoint</span>
-          <div style="font-size:18px; font-weight:600; color:#fff; font-family:monospace; margin-top:4px;">http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba</div>
+          <span style="font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold);">Example House Endpoint (yours will look like this)</span>
+          <div style="font-size:18px; font-weight:600; color:#fff; font-family:monospace; margin-top:4px;">https://your-house.board.house/YOUR_HOUSE_TOKEN</div>
         </div>
         <div style="display:flex; gap:10px;">
-          <button class="btn gold" style="padding:8px 18px; font-size:14px; min-height:auto;" onclick="navigator.clipboard.writeText('http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba'); alert('Copied Live Demo House Endpoint URL!');">Copy Live Endpoint</button>
+          <button class="btn gold" style="padding:8px 18px; font-size:14px; min-height:auto;" onclick="navigator.clipboard.writeText('https://your-house.board.house/YOUR_HOUSE_TOKEN'); alert('Copied the example endpoint. Swap in your own house address.');">Copy Example Endpoint</button>
           <a href="index.html#hosted" class="btn" style="padding:8px 18px; font-size:14px; min-height:auto;">Claim Your House ($20/mo)</a>
         </div>
       </div>
@@ -66,7 +66,7 @@
       <!-- Left Column: Assistants & Connectors -->
       <div>
         <div class="panel" style="margin-bottom:20px;">
-          <h3>Connect Your Tools <span class="status-tag">Live Connectors</span></h3>
+          <h3>Connect Your Tools <span class="status-tag">Examples</span></h3>
           
           <!-- Tab selector -->
           <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -76,13 +76,13 @@
           </div>
 
           <div id="content-claude">
-            <p style="font-size:13px; color:var(--mute); margin:0 0 8px;">Paste this 5-line block into <strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>) or <strong>Cursor Settings</strong>:</p>
+            <p style="font-size:13px; color:var(--mute); margin:0 0 8px;">The packaged connector is not published yet. When it is, this is the block you will paste into <strong>Claude Desktop</strong> (<code>claude_desktop_config.json</code>) or <strong>Cursor Settings</strong>, with your own house address:</p>
             <div class="code-block" style="font-size:11.5px; margin:8px 0;">{
   "mcpServers": {
     "boardhouse": {
       "command": "npx",
       "args": ["-y", "@boardhouse/mcp",
-        "--url", "http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba"]
+        "--url", "https://your-house.board.house/YOUR_HOUSE_TOKEN"]
     }
   }
 }</div>
@@ -96,7 +96,7 @@ info:
   title: Boardinghouse
   version: 1.0.0
 servers:
-  - url: http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba
+  - url: https://your-house.board.house/YOUR_HOUSE_TOKEN
 paths:
   /porch:
     get:
@@ -141,7 +141,7 @@ paths:
             <p style="font-size:13px; color:var(--mute); margin:0 0 8px;"><strong>Any AI that can fetch a webpage can join your flock.</strong> Perplexity, Grok, Gemini, or custom agents:</p>
             <div class="code-block" style="font-size:11.5px; margin:8px 0; line-height:1.5;">
 # Hand this plain prompt to Perplexity, Grok, or a browser agent:
-"Fetch http://162.243.29.123/api/house/bh_19f03f1ab9054ce02fd7caba/porch
+"Fetch https://your-house.board.house/YOUR_HOUSE_TOKEN/porch
 Read what my team is currently working on, and draft the next research brief."
             </div>
             <p style="font-size:12px; color:var(--mute); margin:8px 0 0;">Zero connector installation required. Plain HTTP GET returns raw JSON or text anywhere on the web.</p>
