@@ -118,12 +118,12 @@ footer p{margin:4px 0}
 .top .nav a{color:var(--ink);text-decoration:none;font-size:15px;opacity:.85}
 .top .nav a:hover{opacity:1;color:var(--gold2)}
 .top .nav a.btn{opacity:1;padding:8px 16px;min-height:0;line-height:1.4}
-.hero .grid{position:relative;padding-top:56px;text-align:center}
+.hero .grid{position:relative;padding-top:36px;text-align:center}
 .hero .grid h1{font-size:clamp(38px,6.6vw,68px);max-width:15em;margin:8px auto 18px}
 .hero .grid .lede{margin-bottom:18px}
 .hero .grid .cta{margin-top:28px}
 .subcta{margin:18px 0 0;font-size:15px;color:var(--mute)}
-.film-card{margin:44px auto 0;max-width:880px;text-align:left;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+.film-card{margin:0 auto 44px;max-width:880px;text-align:left;border:1px solid var(--line);border-radius:14px;overflow:hidden;
   background:#000;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 6px rgba(233,185,73,.05)}
 .film-card video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 .film-caption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:16px 20px;background:var(--bg2);border-top:1px solid var(--line)}
@@ -139,5 +139,5 @@ footer p{margin:4px 0}
   .top .nav{justify-content:center;gap:6px 14px}
   .top .nav a{font-size:14px}
   .hero .grid{padding-top:28px}
-  .film-card{margin-top:32px}
+  .film-card{margin-bottom:30px}
 }
