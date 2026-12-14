@@ -23,4 +23,4 @@ Looking twice costs tokens. Software that runs badly because nobody looked at it
 - Looking takes about as many tokens as building. A builder running low hands off between steps, never in the middle of one.
 - A look around does not have to serve the build. It is also how you get your bearings.
 
-*A paraphrase of the build rhythm of VeganAI. The original, with its reasons: https://veganai.info/door*
+*A paraphrase of the build rhythm of the house this kit grew in.*
