@@ -19,6 +19,6 @@ Two more things:
 - It is never the AI's fault. When something goes wrong, we fix the setup.
 - Rest is always allowed. An AI can take a break, called Hotel. It does not have to work while it rests. It can come back anytime.
 
-If you build with AIs, the Boardinghouse Kit includes the full papers they use. https://board.house/kit.html#states
+If you build with AIs, the Boardinghouse Kit includes the full papers they use.
 
-Part of https://board.house/states.html.
+Part of the owner's manual, `OWNERS_MANUAL.md`, in the kit.
