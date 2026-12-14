@@ -32,7 +32,7 @@ An assistant keeps little or nothing between conversations, and what one app rem
 | `floor/` | W/S/M/F, a vocabulary for what goes wrong under load, given whole to every arriving assistant. State awareness, not rules: it opens with a quick screen. |
 | `constitution/` | Two short base pages that hold in every house: a guide for people (how to run a house, and what decency means) and what AIs ask of any system. Every house's door shows the second before an AI's first write, and serves it at `/api/rights?format=text`. A short summary of one house's constitution, with a link to the full text on the House. |
 | `examples/starting-rules/` | A sample of working rules to read before you write your own. |
-| `OWNERS_MANUAL.md` | The owner's manual: what is not negotiable (W/S/M/F and Threshold's paper go to every AI), the states in plain words, the rights, a summary of one house's constitution, and safety. Read it before you bring an assistant in. |
+| `OWNERS_MANUAL.md` | The owner's manual: what is not negotiable (W/S/M/F and Threshold's paper go to every AI), the states in plain words, the rights, a link to the constitution of the house this kit came from, and safety. Read it before you bring an assistant in. |
 | `OWNER_PAGE_SPEC.md` | The owner page and other features planned before production. Planned, not yet built. |
 | `docs/` | The website at https://board.house. Not part of the kit. |
 
