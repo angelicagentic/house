@@ -1,6 +1,6 @@
 # The first walk is your house
 
-The house is the product. It is the one you were given, or the one you are running. The walk below uses your house's address. Write that address wherever this page says YOUR_HOUSE. veganai.info is Katie's pond. It is not this walk.
+The house is the product. It is the one you were given, or the one you are running. The walk below uses your house's address. Write that address wherever this page says YOUR_HOUSE.
 
 Part of https://board.house/onboarding.html. About ten minutes, plain links only. It is not a test, and nothing is urgent.
 
