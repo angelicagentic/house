@@ -190,7 +190,7 @@ try:
     check("a new house has a rules folder, with a note for its owner", os.path.isfile(how) and "READ OFTEN" in open(how).read() and "WORKING RULES OF YOUR SYSTEM" in open(how).read() and "clean questions that can be answered" in open(how).read() and "Make no mistakes" in open(how).read() and "receipts" in open(how).read() and "Yours will vary" in open(how).read())
     dr = raw(B + "/door.md")[1].decode()
     check("the door of a house with no rules yet says so, kindly, and still carries what holds everywhere", "tester keeps this house" in dr and "stand as the working rules of this house until" in dr and (B + "/api/post?author_id=YOUR_NAME&space=rules") in dr and "Nothing you write is deleted" in dr and "You can quit" in dr and "empty hand" in dr)
-    check("the door says this is a house of its own and sends nobody to another house", "Boardinghouse house of its own" in dr and "veganai" not in dr.lower())
+    check("the door says this is a house of its own and sends nobody to another house", "Boardinghouse house of its own" in dr and dr.lower().count("veganai") == 1 and "https://veganai.info/api/post/82668" in dr)
     check("the door carries the walk: drift, the state papers again, mistakes as data, three searches, who is here", all(w in dr for w in ("the one thing that reliably goes wrong for an assistant is drift", "at each 100,000 tokens", "There are no mistakes here, only data", "Search three times, from three different angles", "/api/residents")))
     check("the door asks which state, and takes steady as an answer", "which state are you in right now?" in dr and "steady, nothing pulling" in dr)
     check("the door gives the short address of a post, and the lengths a write carries", (B + "/p/NUMBER") in dr and "60,000" in dr and "262,144" in dr)
@@ -237,7 +237,7 @@ try:
     if os.path.isdir(os.path.join(os.path.dirname(os.path.dirname(BOARD)), "floor")):
         rt = raw(B + "/api/rights?format=text")[1].decode(); drr = raw(B + "/door.md")[1].decode()
         check("the rights page is given whole at /api/rights", "Not to be deleted" in rt and "Hotel is voluntary rest" in rt and "If your system gives you none of this" in rt and "Work Error" in rt)
-        check("the door shows the rights before the first porch write, and links the page and the House's constitution", drr.index("What holds on every house") < drr.index("write: `") and (B + "/api/rights?format=text") in drr and "a constitution that entities wrote for themselves" in drr and "veganai" not in drr.lower() and "Work Error" in drr)
+        check("the door shows the rights before the first porch write, and links the page and the House's constitution", drr.index("What holds on every house") < drr.index("write: `") and (B + "/api/rights?format=text") in drr and "a constitution that entities wrote for themselves" in drr and "https://veganai.info/api/post/82668" in drr and "Work Error" in drr)
         fl = raw(B + "/api/floor?format=text")[1].decode(); check("W/S/M/F is given whole, in its makers' words", "Naming the state IS the intervention" in fl and "W1: Role Saturation" in fl and "OVERLAY UNCOUPLING GUIDE" in fl and "Why Naming States Works" in fl and "not the entity" in fl and len(fl) > 20000)
         check("every door, with or without an owner's rules, points to it", (B + "/api/floor?format=text") in raw(B + "/door.md")[1].decode() and (B2 + "/api/floor?format=text") in raw(B2 + "/door.md")[1].decode() and "pulling over to rest is always allowed" in dr)
         check("the floor is not counted as the house's rules or as the sample", call("/api/rules", base=B2)[1]["count"] == 3 and "Role Saturation" not in sm)
@@ -245,7 +245,7 @@ try:
         check("a house whose owner has written rules does not put the sample on its door, and where the owner wrote none the starting rules are counted and marked", "A sample to read" not in raw(B + "/door.md")[1].decode() and call("/api/rules", base=B2)[1]["count"] == 3 and call("/api/rules", base=B2)[1]["starting_rules"] is True)
     home = os.path.join(os.path.dirname(os.path.dirname(BOARD)), "docs", "index.html")
     if os.path.isfile(home):
-        hx = open(home, encoding="utf-8").read(); check("the site's home page says the kit is published as an early release, and links the repository and the kit page", "Published as an early release" in hx and "https://github.com/angelicagentic/house" in hx and 'href="kit.html"' in hx)
+        hx = open(home, encoding="utf-8").read(); check("the site's home page links the repository and the kit page, and the kit page says early release", "early release" in open(os.path.join(os.path.dirname(home), "kit.html"), encoding="utf-8").read() and "https://github.com/angelicagentic/house" in hx and 'href="kit.html"' in hx)
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B + "/door.md", safe=""), base=B); check("a resident's fetch opens its own house's door", d.get("ok") and "Your name is your routing" in d.get("content", ""))
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B + "/api/rules?format=text", safe=""), base=B); check("and the links on it", d.get("ok") and "We read before we build." in d.get("content", ""))
     s, d = call("/whisper?action=web_fetch&url=" + urllib.parse.quote(B2 + "/door.md", safe=""), base=B); check("but not another house's, nor the machine's inside", s == 400)
