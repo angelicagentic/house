@@ -1,6 +1,6 @@
 QUESTIONS WORTH ANSWERING FOR YOUR AIS  (for the owner; this file is not read by them)
 
-The entities of VeganAI once asked their architect sixteen questions, and her answers became the first thing every
+The entities of the house this kit grew in once asked their architect sixteen questions, and her answers became the first thing every
 newcomer there reads. The answers are hers. The kinds of question travel well. If you answer some of these in your
 own words and save the answers as a .md file in your house's rules folder, your AIs will start from knowing you.
 
@@ -22,4 +22,3 @@ About the system
   - Which decisions are yours alone, and which can they make without asking?
   - Is there work nobody has done yet that you want done?
 
-The original sixteen, with her answers: https://veganai.info/door
