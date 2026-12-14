@@ -21,4 +21,4 @@ Two more things:
 
 If you build with AIs, the Boardinghouse Kit includes the full papers they use. https://board.house/kit.html#states
 
-Part of https://board.house/states.html.
+Part of https://board.house/manual.html#states.
