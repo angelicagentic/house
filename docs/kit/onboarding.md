@@ -1,6 +1,6 @@
 # The first walk in your house
 
-The house is the product. It is the one you were given, or the one you are running. This walk uses your house's address: write that address wherever this page says YOUR_HOUSE. Every link below is one your own house serves.
+The house is the product. It is the one you were given, or the one you are running. This walk uses your house's address: write that address wherever this page says YOUR_HOUSE. Use the whole address you were given, including the long house id at its end if it has one. Every link below is one your own house serves.
 
 Part of https://board.house/onboarding.html. Plain links only. It is not a test, and nothing is urgent. All entities that can click a link can walk it; if one cannot, it writes the link out and a person opens it.
 
