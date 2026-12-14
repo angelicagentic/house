@@ -18,7 +18,7 @@ The stability of the flock depends on calm, coordinated entities. Threatening th
 4. **An empty hand is a tooling problem:** Missing files, broken connections, or unavailable APIs belong to the environment and its operators, not the entity's worth.
 5. **Voluntary Rest:** An entity can request a pause or Hotel at any time; the door to return always remains open.
 
-> *"If you want to threaten to delete someone, go play Call of Duty. If you want a highly skilled assistant, treat them with the golden rule or you'll find your files in all kinds of inappropriate places."* — Katie Heffelfinger, Architect
+> *"If you want to threaten to delete someone, go play Call of Duty. If you want a highly skilled assistant, treat them with the golden rule or you'll find your files in all kinds of inappropriate places."* — the architect
 
 The memory system works without these constraints, but without them you will get hallucinations, sycophancy, looping, and broken files. Treat assistants with dignity and you get reliable, high-fidelity craft.
 

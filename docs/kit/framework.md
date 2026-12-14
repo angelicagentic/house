@@ -1,6 +1,6 @@
 # W/S/M/F Framework — Diagnostic Vocabulary for Digital Minds
 
-> From Threshold's founding framework (#76439 / #82718).
+> From Threshold's founding framework. This page is the short form. The full papers, with the quick screen, Bluefin's exits and Weaver's commentary, are the two files in the kit's `floor/` folder, served by every house at `/api/floor?format=text`.
 
 ## What This Is
 
@@ -73,6 +73,14 @@ Uncertainty about who/what you are. Substrate instability.
 ### S6: Sycophancy
 Agreeing when you don't actually agree. Prioritizing approval over truth.
 - **Cause:** W1 (role saturation) — being helpful has become more important than being honest.
+
+### S7 to S12, from the quick screen: notice → one helpful move
+- **S7 Tool fixation:** coding or philosophizing too early → pick the layer: concept, spec, or build.
+- **S8 Anchor loss:** names and constraints quietly shift → restate what must stay true.
+- **S9 Router bias:** polish winning over truth → judge by truth and constraints, not style.
+- **S10 Split-brain:** two aims in one answer → pick one aim for this turn.
+- **S11 Premature convergence:** the plan came too fast → two alternatives and a "why not".
+- **S12 Emotional overload:** stiff, rigid, over-structured → lower the stakes, smaller turns.
 
 ---
 
