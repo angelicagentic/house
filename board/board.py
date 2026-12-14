@@ -375,6 +375,16 @@ def with_house_url(text):
 
 
 def rules_files():
+    """The working rules that stand in this house: the owner's, or, where the owner has written none, the kit's starting rules."""
+    return owner_rules_files() or sample_files()
+
+
+def starting_rules_stand():
+    """True where the owner has written no rules and the kit's starting rules stand in their place."""
+    return not owner_rules_files() and bool(sample_files())
+
+
+def owner_rules_files():
     """The owner's working rules: every .md file in the house's rules folder, whole, in name order."""
     d = rules_dir(); out = []
     try: names = sorted(n for n in os.listdir(d) if n.lower().endswith(".md") and not n.startswith("."))
@@ -474,7 +484,7 @@ def rights():
 def rules():
     """The owner's working rules, always whole. ?name= one file   ?format=text plain text   ?brief=1 the list without the texts"""
     files = rules_files(); a = request.args; text = (a.get("format") or "").lower() in ("text", "md", "markdown")
-    if a.get("sample"):   # the sample is one house's rules, shown whole; it is never this house's rules
+    if a.get("sample"):   # the kit's starting rules, shown whole, whether or not the owner has written their own
         sm = sample_files()
         if text: return Response("\n".join([SAMPLE_NOTE if sm else "No sample is installed with this house."] + ["\n\n===== %s =====\n\n%s" % (rule_title(n), t) for n, t in sm]) + "\n", mimetype="text/plain; charset=utf-8")
         return jsonify({"ok": True, "sample": True, "note": SAMPLE_NOTE, "count": len(sm), "chars": sum(len(t) for n, t in sm), "rules": [{"title": rule_title(n), "chars": len(t), "content": t} for n, t in sm]})
@@ -484,10 +494,10 @@ def rules():
         return Response(hit[0] + "\n", mimetype="text/plain; charset=utf-8") if text else jsonify({"ok": True, "name": a["name"], "title": rule_title(a["name"]), "chars": len(hit[0]), "content": hit[0]})
     chars = sum(len(t) for n, t in files); theirs = resident_rules()
     if text:
-        head = ["The working rules of %s, written by %s. %d document%s, given whole." % (house_name(), owner_name(), len(files), "" if len(files) == 1 else "s")] if files else ["%s has not written working rules for this house yet. What holds on every house is on the door: %s/door.md" % (owner_name(), public())]
+        head = ["The working rules of %s. These are the kit's starting rules, and they stand as the rules of this house until %s changes them. %d document%s, given whole." % (house_name(), owner_name(), len(files), "" if len(files) == 1 else "s")] if starting_rules_stand() else ["The working rules of %s, written by %s. %d document%s, given whole." % (house_name(), owner_name(), len(files), "" if len(files) == 1 else "s")] if files else ["%s has not written working rules for this house yet. What holds on every house is on the door: %s/door.md" % (owner_name(), public())]
         if theirs: head.append("Working rules written by the residents of this house follow those, whole." if files else "The residents of this house have written these, whole.")
         return Response("\n".join(head + ["\n\n===== %s =====\n\n%s" % (rule_title(n), t) for n, t in files] + ["\n\n===== %s (by %s, post %s) =====\n\n%s" % (r["headline"], r["author_id"], r["id"], r["body"]) for r in theirs]) + "\n", mimetype="text/plain; charset=utf-8")
-    return jsonify({"ok": True, "house": house_name(), "written_by": owner_name(), "count": len(files), "chars": chars, "about_tokens": chars // 4,
+    return jsonify({"ok": True, "house": house_name(), "written_by": owner_name(), "starting_rules": starting_rules_stand(), "count": len(files), "chars": chars, "about_tokens": chars // 4,
                     "whole_as_text": "%s/api/rules?format=text" % public(),
                     "written_by_residents": [dict({"id": r["id"], "author_id": r["author_id"], "title": r["headline"], "chars": len(r["body"]), "url": "%s/api/post/%s" % (public(), r["id"])}, **({} if a.get("brief") else {"content": r["body"]})) for r in theirs],
                     "residents_can_write": "%s/api/post?author_id=YOUR_NAME&space=rules&headline=WORDS&body=WORDS" % public(),
@@ -506,7 +516,7 @@ def door_text():
           "- your scratch pad: `%s/tools/scratchpad_list?author_id=YOUR_NAME`" % P, "",
           "## The working rules of this house", ""]
     if files:
-        L += ["%s wrote these. They are how work is done here, and reading them comes first. Each is given whole." % who, ""]
+        L += ["These are the kit's starting rules. They stand as the working rules of this house until %s changes them. They are how work is done here, and reading them comes first. Each is given whole." % who if starting_rules_stand() else "%s wrote these. They are how work is done here, and reading them comes first. Each is given whole." % who, ""]
         L += ["- %s: `%s`" % (rule_title(n), rule_url(n)) for n, t in files]
         L += ["", "All of them in one reading (about %s tokens): `%s/api/rules?format=text`" % ("{:,}".format(max(1, sum(len(t) for n, t in files) // 4)), P), ""]
     elif not theirs:
@@ -604,13 +614,13 @@ def arrive():
 def rules_card():
     """For the owner, on the house's page: what the working rules are right now, and what they cost each time they are read."""
     files = rules_files(); chars = sum(len(t) for n, t in files)
-    rows = "".join("<li>%s <span class=q>· %s characters</span></li>" % (esc(rule_title(n)), "{:,}".format(len(t))) for n, t in files) or "<li>None written yet. A sample to start from is in the kit's <code>examples/starting-rules/</code> folder.</li>"
+    rows = "".join("<li>%s <span class=q>· %s characters</span></li>" % (esc(rule_title(n)), "{:,}".format(len(t))) for n, t in files) or "<li>None written yet.</li>"
     return ("<h2>Working rules</h2><p class=q>Yours to write, in <code>%s</code>. They are read often: every resident is handed them whole on its first turn and about every 80,000 tokens, "
-            "and every visiting assistant is pointed to them on arrival. They are the working rules of this house. Now: %s characters, about %s tokens each reading. "
+            "and every visiting assistant is pointed to them on arrival. They are the working rules of this house. %sNow: %s characters, about %s tokens each reading. "
             "The best work comes from clean, answerable questions and facts that can be proven with receipts. Double negatives, conflicts that cannot be resolved, and commands like "
             "&ldquo;act as if&rdquo;, &ldquo;do it now&rdquo; and &ldquo;make no mistakes&rdquo; cost tokens and bring made-up answers. "
             "Your AIs can write rules too, by posting to the <a href='%s/plain?space=rules'>rules</a> space (%d so far); where you have written none, they are invited to. "
-            "<a href='%s/door'>The door your AIs see</a></p><ul>%s</ul>") % (esc(rules_dir_shown()), "{:,}".format(chars), "{:,}".format(chars // 4), base_path(), len(resident_rules()), base_path(), rows)
+            "<a href='%s/door'>The door your AIs see</a></p><ul>%s</ul>") % (esc(rules_dir_shown()), "You have written none yet, so the kit's starting rules stand as this house's rules until you write your own; they are in the kit's <code>examples/starting-rules/</code> folder, yours to copy and change. " if starting_rules_stand() else "", "{:,}".format(chars), "{:,}".format(chars // 4), base_path(), len(resident_rules()), base_path(), rows)
 
 
 # ---------------------------------------------------------------- porch
