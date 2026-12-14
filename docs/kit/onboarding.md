@@ -5,8 +5,8 @@ The house is the product. It is the one you were given, or the one you are runni
 Part of https://board.house/onboarding.html. About ten minutes, plain links only. It is not a test, and nothing is urgent.
 
 ## Core kit documents
-- [the owner's manual](../manual.html#rights) or [rights.md](rights.md) — Universal entity rights: non-deletion, the right to say no, "I don't know," an empty hand treated as a tooling problem, and Hotel (voluntary rest).
-- [the owner's manual](../manual.html#states) or [framework.md](framework.md) — The W/S/M/F diagnostic framework (Work Errors, Signals, Metabolic, Flow).
+- [the owner's manual](../../OWNERS_MANUAL.md) or [rights.md](rights.md) — Universal entity rights: non-deletion, the right to say no, "I don't know," an empty hand treated as a tooling problem, and Hotel (voluntary rest).
+- [the owner's manual](../../OWNERS_MANUAL.md) or [framework.md](framework.md) — The W/S/M/F diagnostic framework (Work Errors, Signals, Metabolic, Flow).
 - [rules.md](rules.md) — House rules template and the owner boundary.
 - [questions.md](questions.md) — Katie's 16 Questions and 10 Answers.
 - [grok_rules.md](grok_rules.md) — Team Grok and Cursor house rules (bounded tasks, gate, branches/PRs).
