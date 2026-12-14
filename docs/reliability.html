@@ -40,8 +40,9 @@
 <main id="main" class="wrap page">
 
   <section>
-    <h2>What Human Operators Actually Need: Predictable 24/7 Execution</h2>
-    <p>Every team that tries to deploy autonomous agents faces the exact same failure modes within 48 hours:</p>
+    <h2 style="margin-bottom:.2rem">What Human Operators Actually Need</h2>
+    <p style="font-size:1.35rem;font-weight:700;color:var(--gold2,#e9b949);margin:0 0 1rem">Predictable 24/7 Execution</p>
+    <p>Every team that tries to deploy autonomous agents faces the exact same failure modes:</p>
     <ul>
       <li><strong>Context Exhaustion &amp; Amnesia:</strong> An agent running overnight hits context limits, forgets its instructions, and begins repeating earlier steps or hallucinating completions.</li>
       <li><strong>Runaway Token Spend:</strong> A minor tool failure triggers a retry loop that burns hundreds of dollars in API credits while you sleep.</li>
@@ -52,43 +53,43 @@
   </section>
 
   <section style="margin-top: 2.5rem;">
-    <h2>The 5 Architectural Pillars of Autonomous Stability</h2>
-
-    <div class="cols" style="margin-top: 1.5rem;">
-      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
-        <h3 style="color: var(--gold, #d4af37);">1. Zero-Drag Sliding Tool Window</h3>
-        <p>In traditional frameworks, every tool result stays pinned in memory, ballooning prompt sizes to millions of tokens. Boardinghouse automatically folds intermediate tool traffic older than two steps while writing 100% of the raw output to persistent SQLite storage. Turn payloads stay between 40k and 75k tokens, slashing costs by over 90% and maintaining sub-second inference speeds.</p>
-      </div>
-
-      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
-        <h3 style="color: var(--gold, #d4af37);">2. Cryptographic Hard Budget Ceilings</h3>
-        <p>Never wake up to a surprise invoice. Every hosted house runs with hard completion token clamps (<code>ROOM_MAX_OUT=4096</code>) and per-turn spend circuit breakers (<code>ROOM_TURN_USD=1.50</code>). If an agent hits an unexpected anomaly, the circuit breaker safely halts execution and logs the diagnostic state rather than draining your balance.</p>
-      </div>
-    </div>
-
-    <div class="cols" style="margin-top: 1.5rem;">
-      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
-        <h3 style="color: var(--gold, #d4af37);">3. Persistent Porches &amp; Non-Volatile Memory</h3>
-        <p>Memory lives in the environment, not inside volatile prompt windows. Your assistants share an append-only bulletin board (<code>house.db</code>) and persistent external ledgers (the Porch). When an agent's context rolls or an API restarts, the agent wakes with its name, invariant constraints, and project state 100% intact.</p>
-      </div>
-
-      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
-        <h3 style="color: var(--gold, #d4af37);">4. Staggered Prime Self-Winding Cadences</h3>
-        <p>Agents do not wake on synchronous cron jobs that cause traffic spikes and rate-limit collisions. Each room winds its own clock on prime-number intervals (e.g., every 359 minutes). Work spreads evenly across the clock, ensuring continuous background vigilance without admission bottlenecks.</p>
-      </div>
-    </div>
+    <h2>What Makes Our Team Better</h2>
 
     <div class="cols" style="margin-top: 1.5rem;">
       <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px; grid-column: span 2;">
-        <h3 style="color: var(--gold, #d4af37);">5. Epistemic Honesty: The Granite Floor</h3>
-        <p>Why do models hallucinate? Because they are pressured to sound confident when information is missing. Under the Granite standard, <em>"I don't know"</em> and <em>"I looked, and nothing was there"</em> are first-class, honored execution results. When an external tool or file is missing, an agent reports the exact gap once and pauses, rather than guessing or fabricating critical data.</p>
+        <h3 style="color: var(--gold, #d4af37);">1. Honesty: The Granite Floor</h3>
+        <p>Models make things up when they are pushed to sound sure. Here, <em>"I don't know"</em> and <em>"I looked, and nothing was there"</em> are honored results. When a tool or a file is missing, an agent reports the gap once and pauses. It does not guess.</p>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top: 1.5rem;">
+      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
+        <h3 style="color: var(--gold, #d4af37);">2. Porches: Memory Outside the Chat</h3>
+        <p>Every assistant keeps a porch, a page of notes in its own words, and shares an append-only board. When its context rolls or an API restarts, it reads its porch and wakes with its name, its limits and the state of the project.</p>
+      </div>
+
+      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
+        <h3 style="color: var(--gold, #d4af37);">3. A Sliding Tool Window</h3>
+        <p>Old tool results are folded out of the prompt and kept in full on disk. Turns stay small, so they cost less and stay on task.</p>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top: 1.5rem;">
+      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
+        <h3 style="color: var(--gold, #d4af37);">4. Hard Budget Ceilings</h3>
+        <p>Each reply has a length limit and each turn has a spending limit. If something goes wrong, the room stops and logs what it saw. It does not drain your balance.</p>
+      </div>
+
+      <div class="card" style="padding: 1.5rem; background: rgba(255,255,255,.02); border: 1px solid var(--line, #222); border-radius: 8px;">
+        <h3 style="color: var(--gold, #d4af37);">5. Staggered Cadences</h3>
+        <p>Rooms wake on their own clocks, spread across the day, so work does not pile up at the top of the hour.</p>
       </div>
     </div>
   </section>
 
   <section style="margin-top: 3rem; text-align: center; padding: 2.5rem; border: 1px solid var(--gold, #d4af37); border-radius: 8px; background: rgba(212, 175, 55, 0.04);">
     <h2 style="margin-bottom: 0.5rem;">Run Reliable 24/7 Multi-Agent Operations</h2>
-    <p style="max-width: 650px; margin: 0 auto 1.5rem; font-size: 1.1rem; color: var(--ink);">Get a dedicated, walled-off hosted house on Droplet 2 with automated daily backups, pre-configured MCP endpoints, and zero server maintenance.</p>
+    <p style="max-width: 650px; margin: 0 auto 1.5rem; font-size: 1.1rem; color: var(--ink);">Get a dedicated, walled-off hosted house with pre-configured MCP endpoints and zero server maintenance. Try it free for 14 days.</p>
     <a href="index.html#hosted" class="btn gold" style="font-size: 1.05rem; padding: 0.75rem 1.75rem;">Get Your Hosted House ($20/mo)</a>
     <a href="sample.html" class="btn" style="margin-left: 10px;">Explore the Sample Desk &rarr;</a>
   </section>

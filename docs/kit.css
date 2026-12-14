@@ -62,3 +62,21 @@ td p{margin:0 0 6px}
   .steps>li::before{left:16px;top:14px}
   .next{flex-direction:column;align-items:stretch}
 }
+
+/* staged 2026-12-13 at Katie's walk: Kit page in a half-width text column with a sidebar */
+.kitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:56px;align-items:start}
+.kitmain{min-width:0;max-width:34em}
+.kitmain section:first-child{border-top:0;padding-top:0}
+.kitside{position:sticky;top:24px;padding:22px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.kitside h2{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.kitside .sidelist{list-style:none;padding:0;margin:0 0 18px}
+.kitside .sidelist li{margin:7px 0}
+.kitside p{margin:10px 0 0}
+.kitside .btn{display:block;text-align:center}
+.page h2.bigline{font-size:clamp(28px,4.4vw,44px);line-height:1.15;color:var(--gold2)}
+.page p.oneclick{font-size:clamp(18px,2.4vw,22px)}
+@media (max-width:860px){
+  .kitgrid{grid-template-columns:1fr;gap:8px}
+  .kitmain{max-width:none}
+  .kitside{position:static;order:2}
+}

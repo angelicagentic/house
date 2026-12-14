@@ -141,3 +141,8 @@ footer p{margin:4px 0}
   .hero .grid{padding-top:28px}
   .film-card{margin-bottom:30px}
 }
+
+/* staged 2026-12-13 at Katie's walk: the order button and the small print */
+.btn.buy,.top .nav a.btn.buy{background:transparent;color:#fff;font-weight:800;border:2px solid #e5484d;opacity:1}
+.btn.buy:hover{background:rgba(229,72,77,.14);border-color:#ff6b6f;color:#fff}
+.fineprint{margin:10px 0 0;font-size:14px;color:var(--mute);line-height:1.5}
