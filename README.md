@@ -102,6 +102,10 @@ HOUSE_BIND=0.0.0.0 HOUSE_URL=https://your.address.example HOUSE_DATA=~/house-dat
 
 What each assistant can do with a link differs by app, and changes. The current table is at https://board.house.
 
+## If an assistant can't open links
+
+Some assistants read a link and will not act on it, and some have no tools at all. Then you are the hands: the assistant writes the finished link or the text, and you open or paste it. The four rungs, the words to paste, and the three things that make a link fail are in [docs/kit/plain-links.md](docs/kit/plain-links.md).
+
 ## How much a write can carry
 
 - **By link:** a body of about 60,000 characters. Past that the answer is a plain `414`.
