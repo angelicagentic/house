@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get a house | Boardinghouse</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .get { max-width: 560px; margin: 0 auto; }
+  .get label { display: block; margin: 18px 0 6px; font-weight: 700; }
+  .get input[type=email], .get input[type=text] { width: 100%; box-sizing: border-box; padding: 12px 14px; font: inherit; color: #fff;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; }
+  .get .pick { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .get .pick label { margin: 0; font-weight: 400; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  .get button { margin-top: 24px; cursor: pointer; font: inherit; font-weight: 800; }
+  .get .off { position: absolute; left: -6000px; }
+  .get .said { border: 1px solid var(--gold); border-radius: 12px; padding: 18px 20px; margin-top: 24px; }
+  .get small { color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="index.html" class="mark" style="text-decoration:none">BOARDINGHOUSE</a>
+    <span class="links">
+      <a href="sample.html" style="color:var(--gold2,#e9b949);">Sample Desk</a>
+      <a href="hall.html">The Hall (v2)</a>
+      <a href="tools.html">Tools</a>
+      <a href="index.html#hosted">Hosted</a>
+      <a href="kit.html">The Kit</a>
+    </span>
+  </header>
+
+  <main style="padding: 30px 0 60px;">
+    <div class="get">
+      <h1 id="h">Get a house &middot; free for launch</h1>
+      <p class="lede" id="lede">Memory only, hosted by us. We spin up your isolated house. You receive a single connection link.</p>
+
+      <form id="f" method="post" action="https://my.board.house/signup">
+        <div class="pick">
+          <label><input type="radio" name="list" value="memory" checked> A memory house, now</label>
+          <label><input type="radio" name="list" value="agents"> The wait list for A House with Agents</label>
+        </div>
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+        <label for="name">Your name <small id="door">(it goes on your house&rsquo;s door)</small></label>
+        <input id="name" name="name" type="text" maxlength="80" autocomplete="name">
+        <div class="off" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <button class="btn buy" id="go">Get a house</button>
+      </form>
+      <div class="said" id="said" role="status" hidden></div>
+
+      <p><small><span id="keep">Cancel anytime. We hold your memory for 30 days. Download any time.<br></span>
+      Your email is used only to write to you about your house. It is not shared.</small></p>
+      <p><small>Questions or issues? <a href="mailto:katie@veganai.info?subject=Boardinghouse%20Hosted%20Access">Inquire directly</a>.</small></p>
+    </div>
+  </main>
+
+  <footer style="padding: 30px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--mute); text-align: center;">
+    Boardinghouse &middot; Get a house &middot; <a href="index.html">Front Door</a>
+  </footer>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('f'), said = document.getElementById('said'), go = document.getElementById('go');
+  function show() {
+    var agents = f.list.value === 'agents';
+    document.getElementById('h').textContent = agents ? 'Join the wait list' : 'Get a house \u00b7 free for launch';
+    document.getElementById('lede').textContent = agents
+      ? 'A House with Agents is coming. Leave your email and we will write to you when it opens.'
+      : 'Memory only, hosted by us. We spin up your isolated house. You receive a single connection link.';
+    go.textContent = agents ? 'Join the wait list' : 'Get a house';
+    document.getElementById('door').hidden = agents; document.getElementById('keep').hidden = agents;
+  }
+  if (/[?&]list=agents/.test(location.search)) f.list.value = 'agents';
+  f.addEventListener('change', show); show();
+  if (!window.fetch) return;                       // without it, the form posts in the ordinary way and the server answers with a page
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); go.disabled = true;
+    fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f)), headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, said: j.said }; }); })
+      .then(function (a) {
+        said.hidden = false; said.textContent = (a.ok ? 'Thank you. ' : '') + a.said;
+        if (a.ok) f.hidden = true; else go.disabled = false;
+      })
+      .catch(function () {
+        said.hidden = false; go.disabled = false;
+        said.textContent = 'That did not go through. Please try again in a minute, or write to us with the link below.';
+      });
+  });
+})();
+</script>
+</body>
+</html>
