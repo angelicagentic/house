@@ -34,7 +34,7 @@
   <main style="padding: 30px 0 60px;">
     <div class="get">
       <h1 id="h">Get a house &middot; free for launch</h1>
-      <p class="lede" id="lede">Memory only, hosted by us. We spin up your isolated house. You receive a single connection link.</p>
+      <p class="lede" id="lede">Memory only, hosted by us. Your house is made the moment you ask. The next page is yours alone: keep it.</p>
 
       <form id="f" method="post" action="https://my.board.house/signup">
         <div class="pick">
@@ -68,7 +68,7 @@
     document.getElementById('h').textContent = agents ? 'Join the wait list' : 'Get a house \u00b7 free for launch';
     document.getElementById('lede').textContent = agents
       ? 'A House with Agents is coming. Leave your email and we will write to you when it opens.'
-      : 'Memory only, hosted by us. We spin up your isolated house. You receive a single connection link.';
+      : 'Memory only, hosted by us. Your house is made the moment you ask. The next page is yours alone: keep it.';
     go.textContent = agents ? 'Join the wait list' : 'Get a house';
     document.getElementById('door').hidden = agents; document.getElementById('keep').hidden = agents;
   }
@@ -78,8 +78,9 @@
   f.addEventListener('submit', function (e) {
     e.preventDefault(); go.disabled = true;
     fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f)), headers: { 'Accept': 'application/json' } })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, said: j.said }; }); })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, said: j.said, mine: j.mine }; }); })
       .then(function (a) {
+        if (a.ok && /^https:\/\/my\.board\.house\/my\//.test(a.mine || '')) { location.href = a.mine; return; }   // the house is made: on to its owner's page
         said.hidden = false; said.textContent = (a.ok ? 'Thank you. ' : '') + a.said;
         if (a.ok) f.hidden = true; else go.disabled = false;
       })

@@ -45,41 +45,110 @@ class HostedTest(unittest.TestCase):
             return c.execute("SELECT * FROM people WHERE email=? AND list=?", (email, which)).fetchone()
 
     def make(self, name='Example Person'):
+        """A sign-up makes the house. The owner's page comes back in the answer."""
         email, r = self.ask(name=name)
-        self.assertEqual(r.status_code, 200)
-        k, csrf = self.keeper()
-        r = k.post('/keeper/make', data={'csrf': csrf, 'id': self.row(email)['id']})
         self.assertEqual(r.status_code, 201)
-        html = r.get_data(as_text=True)
-        mine = re.search(r'https://my\.example\.test(/my/[A-Za-z0-9_-]+)', html).group(1)
+        mine = r.get_json()['mine']
+        self.assertTrue(mine.startswith('https://my.example.test/my/'))
+        mine = mine[len('https://my.example.test'):]
         house = '/' + self.row(email)['house']
-        self.assertIn('https://my.example.test' + house + '/door.md', html)
+        self.assertIn('https://my.example.test' + house + '/door.md', self.c.get(mine).get_data(as_text=True))
+        k, csrf = self.keeper()
         return email, house, mine, k, csrf
 
-    def test_signup_list(self):
+    def full(self):
+        """Every place of the round taken, for the length of a with-block."""
+        test = self
+        class Full:
+            def __enter__(s):
+                s.old = hosted.PLACES
+                with hosted.db() as c:
+                    hosted.PLACES = c.execute("SELECT COUNT(*) FROM people WHERE house IS NOT NULL").fetchone()[0]
+            def __exit__(s, *a):
+                hosted.PLACES = s.old
+        return Full()
+
+    def test_signup_makes_the_house(self):
         email, r = self.ask()
-        self.assertTrue(r.get_json()['ok'])
+        j = r.get_json()
+        self.assertEqual((r.status_code, j['ok']), (201, True))
         self.assertEqual(r.headers['Access-Control-Allow-Origin'], 'https://board.house')
-        self.assertEqual(self.row(email)['status'], 'asked')
-        self.ask(email=email)                                           # asked twice: one row
+        p = self.row(email)
+        self.assertEqual(p['status'], 'live')
+        page = self.c.get(j['mine'][len('https://my.example.test'):])
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'Keep this page', page.data)
+        again = self.ask(email=email)[1]                                # asked twice: one row, one house, and no second link
+        self.assertEqual(again.status_code, 200)
+        self.assertNotIn('mine', again.get_json())
+        self.assertIn('already exists', again.get_json()['said'])
+        self.assertEqual(self.row(email)['owner_digest'], p['owner_digest'])
         with hosted.db() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM people WHERE email=?", (email,)).fetchone()[0], 1)
-        self.ask(email=email, which='agents')                           # the wait list is its own list
-        self.assertEqual(self.row(email, 'agents')['status'], 'asked')
+        self.ask(email=email, which='agents')                           # the wait list is its own list, and makes nothing
+        self.assertEqual((self.row(email, 'agents')['status'], self.row(email, 'agents')['house']), ('asked', None))
         self.assertEqual(self.ask(email='not an address')[1].status_code, 400)
-        bot, r = self.ask(website='http://spam.example')                # the unseen field: answered, not kept
+        bot, r = self.ask(website='http://spam.example')                # the unseen field: answered, not kept, nothing made
         self.assertEqual(r.status_code, 200)
+        self.assertNotIn('mine', r.get_json())
         self.assertIsNone(self.row(bot))
         r = self.c.post('/signup', data={'email': 'x@example.test'}, headers={'Origin': 'https://elsewhere.example'})
         self.assertEqual(r.status_code, 403)
         self.assertNotIn('Access-Control-Allow-Origin', r.headers)
+        self.assertIsNone(self.row('x@example.test'))
         with hosted.db() as c:
             c.execute("DELETE FROM hits")
         r = self.c.post('/signup', data={'email': 'page@example.test', 'list': 'memory'}, headers={'Accept': 'text/html'})
-        self.assertIn(b'We make each house by hand', r.data)
+        self.assertEqual(r.status_code, 303)                            # the form posted the ordinary way: sent to the owner's page
+        self.assertIn('/my/', r.headers['Location'])
+        self.assertEqual(self.c.get(r.headers['Location'][len('https://my.example.test'):]).status_code, 200)
         for _ in range(6):
             last = self.ask()[1]
         self.assertEqual(last.status_code, 429)                         # five an hour from one address
+
+    def test_the_keeper_is_told(self):
+        sent, old = [], (hosted.BELL_URL, hosted.bell_send, hosted.ring)
+        def send(headline, body):
+            if sent and sent[-1] == 'fail':
+                sent.pop()
+                raise OSError('the board is away')
+            sent.append((headline, body))
+            return 9000 + len(sent)
+        hosted.BELL_URL, hosted.bell_send, hosted.ring = 'https://board.example.test/post', send, hosted.ring_now
+        try:
+            with hosted.db() as c:
+                c.execute("UPDATE people SET told=0 WHERE told IS NULL OR told<0")
+            email, r = self.ask(name='Private Name')
+            self.assertEqual(r.status_code, 201)
+            self.assertEqual(len(sent), 1)
+            self.assertEqual(sent[0][0], '[SIGN-UP] 1 new house made')
+            self.assertNotIn(email, ''.join(sent[0]))                    # no address and no name leaves the server
+            self.assertNotIn('Private', ''.join(sent[0]))
+            self.assertEqual(self.row(email)['told'], 9001)
+            self.ask(email=email)                                       # the same address again is not news
+            self.assertEqual(len(sent), 1)
+            sent.append('fail')
+            lost, r = self.ask()                                        # the board is away: the house is still made
+            self.assertEqual(r.status_code, 201)
+            self.assertIsNone(self.row(lost)['told'])
+            k, _ = self.keeper()
+            self.assertIn(b'not yet announced', k.get('/keeper').data)   # opening the list tries again
+            self.assertEqual(self.row(lost)['told'], 9002)
+            with self.full():
+                late, r = self.ask()
+                self.ask(which='agents')
+            self.assertEqual(sent[-2][0], '[SIGN-UP] 1 new person waiting for a house')
+            self.assertEqual(sent[-1][0], '[SIGN-UP] 1 new name on the wait list for A House with Agents')
+            n = len(sent)
+            with hosted.db() as c:                                      # a claim another worker took a moment ago is left alone
+                c.execute("UPDATE people SET told=? WHERE email=?", (-int(time.time()), late))
+            self.assertIsNone(hosted.ring_now())
+            with hosted.db() as c:                                      # and one from long ago is taken as lost and sent
+                c.execute("UPDATE people SET told=? WHERE email=?", (-int(time.time()) + 3600, late))
+            self.assertIsNotNone(hosted.ring_now())
+            self.assertEqual(len(sent), n + 1)
+        finally:
+            hosted.BELL_URL, hosted.bell_send, hosted.ring = old
 
     def test_keeper_key(self):
         self.assertIn(b'Keeper key', self.c.get('/keeper').data)
@@ -172,17 +241,82 @@ class HostedTest(unittest.TestCase):
         w = self.c.get('/' + pid + '/api/porch/now', query_string={'name': 'old_resident', 'body': 'Still here'})
         self.assertTrue(w.get_json()['ok'])
 
+    def test_notice_is_posted_and_read_back(self):
+        """The real sender, against a small board on this machine: one GET to post, one to read it back."""
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        from urllib.parse import parse_qs, urlsplit
+        seen = []
+        class Board(BaseHTTPRequestHandler):
+            def do_GET(h):
+                u = urlsplit(h.path)
+                seen.append((u.path, parse_qs(u.query)))
+                out = b'{"ok": true, "id": 4242}' if u.path == '/bulletin/quick_post' else b'---\nid: 4242\nspace: signals\n---\n'
+                h.send_response(200); h.send_header('Content-Length', str(len(out))); h.end_headers(); h.wfile.write(out)
+            def log_message(h, *a):
+                pass
+        srv = HTTPServer(('127.0.0.1', 0), Board)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        old = hosted.BELL_URL
+        hosted.BELL_URL = 'http://127.0.0.1:%d/bulletin/quick_post' % srv.server_port
+        try:
+            self.assertEqual(hosted.bell_send('[SIGN-UP] 1 new house made', 'A body.'), 4242)
+        finally:
+            hosted.BELL_URL = old
+            srv.shutdown(); srv.server_close()
+        self.assertEqual(seen[0][1]['space'], ['signals'])
+        self.assertEqual(seen[0][1]['headline'], ['[SIGN-UP] 1 new house made'])
+        self.assertEqual(seen[1][0], '/api/post/4242')
+
+    def test_a_list_from_before_the_notice(self):
+        """A list made by the earlier build gains the new column, and its people are not announced late."""
+        import sqlite3 as sq
+        old = hosted.STATE
+        hosted.STATE = Path(TMP.name) / 'earlier.sqlite'
+        try:
+            c = sq.connect(hosted.STATE)
+            c.executescript("""CREATE TABLE people (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT NOT NULL DEFAULT '',
+                list TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'asked', house TEXT, owner_digest TEXT, source TEXT NOT NULL DEFAULT '',
+                stripe_customer TEXT, stripe_sub TEXT, asked INTEGER NOT NULL, live INTEGER, cancelled INTEGER, UNIQUE(email, list));
+                INSERT INTO people (email, list, asked) VALUES ('early@example.test', 'memory', 1);""")
+            c.commit(); c.close()
+            with hosted.db() as c:
+                self.assertEqual(c.execute("SELECT told FROM people").fetchone()[0], 0)
+            self.assertIsNone(hosted.ring_now())
+        finally:
+            hosted.STATE = old
+
     def test_fifty_places(self):
-        email, _ = self.ask()
-        k, csrf = self.keeper()
+        with self.full():
+            email, r = self.ask()                                       # the round is full: kept on the list, told so, nothing made
+            self.assertEqual(r.status_code, 200)
+            self.assertNotIn('mine', r.get_json())
+            self.assertIn('on the list', r.get_json()['said'])
+            p = self.row(email)
+            self.assertEqual((p['status'], p['house']), ('asked', None))
+            k, csrf = self.keeper()
+            self.assertEqual(k.post('/keeper/make', data={'csrf': csrf, 'id': p['id']}).status_code, 409)
+        r = k.post('/keeper/make', data={'csrf': csrf, 'id': p['id']})  # a place opens: the keeper makes it for someone waiting
+        self.assertEqual(r.status_code, 201)
+        self.assertIn('https://my.example.test/my/', r.get_data(as_text=True))
+        self.assertEqual(self.row(email)['status'], 'live')
+
+    def test_the_last_place_goes_to_one(self):
+        import threading
         old = hosted.PLACES
         with hosted.db() as c:
-            hosted.PLACES = c.execute("SELECT COUNT(*) FROM people WHERE house IS NOT NULL").fetchone()[0]
+            hosted.PLACES = c.execute("SELECT COUNT(*) FROM people WHERE house IS NOT NULL").fetchone()[0] + 1
+        got = []
+        def one(i):
+            r = hosted.app.test_client().post('/signup', data={'email': 'race%d@example.test' % i, 'list': 'memory'},
+                                              headers={'Origin': 'https://board.house', 'X-Real-IP': '10.9.9.%d' % i})
+            got.append(r.status_code)
         try:
-            self.assertEqual(k.post('/keeper/make', data={'csrf': csrf, 'id': self.row(email)['id']}).status_code, 409)
-            self.assertIsNone(self.row(email)['house'])
+            ts = [threading.Thread(target=one, args=(i,)) for i in range(4)]
+            [t.start() for t in ts]; [t.join() for t in ts]
         finally:
             hosted.PLACES = old
+        self.assertEqual(sorted(got), [200, 200, 200, 201])
 
     def stripe(self, kind, obj, eid=None, secret=None, age=0):
         N[0] += 1

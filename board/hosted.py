@@ -2,7 +2,8 @@
 
 Built on Fid's hosted pilot (review patch 7bb137f, receipt #93904): its guard, its limits, its lock and its
 owner's download are kept. What is added (spec #95591, proof #95596): a list of people with an email, a keyed
-page where the keeper makes each house by hand, one private page for each owner, and Stripe's signed messages.
+page for the keeper, one private page for each owner, and Stripe's signed messages. A sign-up for a memory house
+makes the house at once, while places remain, and the keeper is told by one line on a board (spec #95642).
 Run with HOUSE_DATA set to the hosted data folder; never point it at a house that is not a hosted one."""
 import csv
 import fcntl
@@ -16,7 +17,10 @@ import re
 import secrets
 import sqlite3
 import tempfile
+import threading
 import time
+import urllib.parse
+import urllib.request
 import zipfile
 from contextlib import contextmanager
 
@@ -34,6 +38,9 @@ BASE = Path(kit.DATA)
 STATE = BASE / 'hosted.sqlite'
 SITE = os.getenv('HOUSE_SITE', 'https://board.house').rstrip('/')
 ORIGINS = frozenset(o.strip() for o in os.getenv('HOUSE_SIGNUP_ORIGINS', SITE).split(',') if o.strip())
+BELL_URL = os.getenv('HOUSE_BELL_URL', '')         # a board's posting link, to tell the keeper of a sign-up; unset, nothing is sent
+BELL_AUTHOR = os.getenv('HOUSE_BELL_AUTHOR', 'boardinghouse_signup_bell')
+BELL_SPACE = os.getenv('HOUSE_BELL_SPACE', 'signals')
 PORTAL = os.getenv('STRIPE_PORTAL_URL', '')     # Stripe's own page for cards and cancelling, when the keeper has turned it on
 EMAIL = re.compile(r'[^@\s<>"]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}')
 REGULAR = re.compile(r'(?:/p/\d+|/api/post/\d+(?:/history)?|/api/file/\d+(?:/raw(?:/[^/]+)?)?)')
@@ -61,6 +68,7 @@ td form{display:inline}td button{display:inline;margin:0 .2rem 0 0;padding:.2rem
 <input id="key" name="key" type="password" required><button>Open the list</button></form>
 {% elif mode == 'keeper' %}
 <p>{{ live }} of {{ places }} houses made. {{ asked }} waiting for a house. {{ agents }} on the wait list for A House with Agents.
+{% if bell %}{{ untold }} not yet announced on the board.{% else %}No notice is sent for a sign-up: the board link is not set.{% endif %}
 <a href="/keeper/list.csv">Download the list</a></p>
 <table><tr><th>Who</th><th>List</th><th>Status</th><th>Asked</th><th>House</th><th></th></tr>
 {% for p in people %}<tr><td>{{ p.email }}<br>{{ p.name }}</td><td>{{ p.list }}{% if p.stripe_sub %} · Stripe{% endif %}</td>
@@ -86,6 +94,7 @@ Read {{ door }} and follow the Door.</textarea>
 <p><a href="{{ home }}">Open your house</a> · <a href="{{ door }}">Open the assistant's Door</a></p>
 <label for="handoff">Give your assistant this sentence</label>
 <textarea id="handoff" cols="60" rows="3" readonly>Read {{ door }} and follow the Door.</textarea>
+<p><strong>Keep this page.</strong> Save its address or bookmark it now. It is the only way back to your house&rsquo;s download and cancel, and we do not send it by mail.</p>
 <p>Anyone who has the Door link can read and write in this house. This page is yours alone: keep its address private.</p>
 <form method="post" action="{{ mine }}/download"><button>Download everything in the house</button></form>
 {% if cancelled %}<p>To come back, write to us and the house is made live again as it was.</p>
@@ -117,6 +126,15 @@ def db():
       CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, csrf TEXT NOT NULL, expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS hits (ip TEXT NOT NULL, what TEXT NOT NULL, at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, at INTEGER NOT NULL);""")
+    if 'told' not in [r[1] for r in c.execute("PRAGMA table_info(people)")]:
+        # told: empty until the keeper has been told of this row; then the number of the board post that told her.
+        # Rows from before the notice existed are marked 0, so they are never announced late.
+        try:
+            c.execute("ALTER TABLE people ADD COLUMN told INTEGER")
+            c.execute("UPDATE people SET told=0")
+            c.commit()
+        except sqlite3.OperationalError:
+            pass                                    # another worker added it in the same moment
     return c
 
 
@@ -247,24 +265,49 @@ def private_headers(response):
 
 # ---------------------------------------------------------------- the sign-up list
 def add_person(email, name, which, source, customer=None, sub=None):
-    """Keep one row for an email on a list. A second ask from the same email changes nothing but Stripe's ids."""
+    """Keep one row for an email on a list. A second ask from the same email changes nothing but Stripe's ids.
+    True when the row is new."""
     with db() as c:
-        c.execute("INSERT OR IGNORE INTO people (email, name, list, source, asked) VALUES (?,?,?,?,?)", (email, name, which, source, now()))
+        new = c.execute("INSERT OR IGNORE INTO people (email, name, list, source, asked) VALUES (?,?,?,?,?)", (email, name, which, source, now())).rowcount == 1
         if customer or sub:
             c.execute("UPDATE people SET stripe_customer=COALESCE(?, stripe_customer), stripe_sub=COALESCE(?, stripe_sub) WHERE email=? AND list=?",
                       (customer, sub, email, which))
+    return new
+
+
+def make_house(c, p):
+    """Make the house for one row of the list, inside the caller's open BEGIN IMMEDIATE, so two at once cannot both
+    take the last place. Gives back the house and the owner's key, or None when the round is full."""
+    if c.execute("SELECT COUNT(*) FROM people WHERE house IS NOT NULL").fetchone()[0] >= PLACES:
+        return None
+    key = secrets.token_urlsafe(32)
+    pid = kit.new_house((p['name'] + '’s house') if p['name'] else 'A memory house', p['name'])
+    hv = Path(kit.house_json(os.path.join(kit.HOUSES, pid)))
+    cfg = json.loads(hv.read_text(encoding='utf-8'))
+    # A strictly positive fractional limit survives the kit's default fallback and floors to zero bytes.
+    cfg.update(file_max_mb=FILE_LIMIT / 1048576, video_max_mb=0.0000001, house_max_gb=CAP / 1073741824)
+    hv.write_text(json.dumps(cfg, indent=2), encoding='utf-8')
+    c.execute("UPDATE people SET house=?, owner_digest=?, status='live', live=? WHERE id=?", (pid, digest(key), now(), p['id']))
+    return pid, key
+
+
+WAIT = 'Every house of this round is taken. You are on the list, and we will write to this address when one opens.'
+HAVE = 'A house already exists for this address. Its page was shown when it was made. If you have lost it, write to us and we will give you a new one.'
 
 
 @app.route('/signup', methods=['POST', 'OPTIONS'])
 def signup():
-    """An email, a name, and which list. Nothing is made here: the keeper makes each house by hand from the list."""
+    """An email, a name, and which list. For a memory house the house is made here, at once, while places remain,
+    and the answer carries the owner's own page. After that, and for the other list, the email is kept and waits."""
     if request.method == 'OPTIONS':
         return '', 204
     wants_page = 'text/html' in request.headers.get('Accept', '')
-    def answer(ok, said, code):
+    def answer(ok, said, code, mine=None):
         if wants_page:
+            if mine:
+                return redirect(mine, 303)
             return page('Thank you' if ok else 'Not kept', 'thanks' if ok else 'error', None if ok else said, code, said=said)
-        return jsonify(ok=ok, said=said), code
+        return (jsonify(ok=ok, said=said, mine=mine) if mine else jsonify(ok=ok, said=said)), code
     origin = request.headers.get('Origin')
     if origin and origin not in ORIGINS:
         return answer(False, 'This form is not one of ours.', 403)
@@ -275,14 +318,88 @@ def signup():
     email = request.form.get('email', '').strip().lower()
     name = ' '.join(request.form.get('name', '').split())[:80]
     which = request.form.get('list', 'memory')
-    said = ('You are on the wait list for A House with Agents. We will write to this address when it opens.' if which == 'agents'
-            else 'We make each house by hand and send your link to this address.')
+    agents = 'You are on the wait list for A House with Agents. We will write to this address when it opens.'
     if request.form.get('website'):
-        return answer(True, said, 200)          # a field no person sees was filled in: answered, and not kept
+        # a field no person sees was filled in: answered as if kept, and nothing is kept or made
+        return answer(True, agents if which == 'agents' else WAIT, 200)
     if which not in LISTS or len(email) > 254 or not EMAIL.fullmatch(email) or any(ord(ch) < 32 for ch in name):
         return answer(False, 'That email address did not read as one. Please check it.', 400)
-    add_person(email, name, which, 'form')
-    return answer(True, said, 200)
+    if which == 'agents':
+        if add_person(email, name, which, 'form'):
+            ring()
+        return answer(True, agents, 200)
+    made = None
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        new = c.execute("INSERT OR IGNORE INTO people (email, name, list, source, asked) VALUES (?,?,?,?,?)", (email, name, which, 'form', now())).rowcount == 1
+        p = c.execute("SELECT * FROM people WHERE email=? AND list=?", (email, which)).fetchone()
+        if p['house']:
+            # Never a second link for an address that has a house: anyone can type someone else's address.
+            return answer(True, HAVE, 200)
+        if p['status'] == 'asked':
+            made = make_house(c, p)
+            if made:
+                c.execute("UPDATE people SET told=NULL WHERE id=?", (p['id'],))     # a house made now is news, even for a row that waited
+    if new or made:
+        ring()
+    if not made:
+        return answer(True, WAIT, 200)
+    return answer(True, 'Your house is made.', 201, kit.PUBLIC + '/my/' + made[1])
+
+
+# ---------------------------------------------------------------- telling the keeper
+def bell_send(headline, body):
+    """Post one line to the board named in HOUSE_BELL_URL and give back the post's number. Read it back by number:
+    a board can file a post somewhere other than where it was sent, and say nothing."""
+    q = urllib.parse.urlencode(dict(author_id=BELL_AUTHOR, space=BELL_SPACE, headline=headline, body=body))
+    with urllib.request.urlopen(BELL_URL + ('&' if '?' in BELL_URL else '?') + q, timeout=10) as r:
+        j = json.loads(r.read(65536))
+    if not j.get('ok') or not str(j.get('id', '')).isdigit():
+        raise RuntimeError('the board did not keep the notice')
+    u = urllib.parse.urlsplit(BELL_URL)
+    back = urllib.request.Request('%s://%s/api/post/%s' % (u.scheme, u.netloc, j['id']), headers={'Accept': 'text/plain'})
+    with urllib.request.urlopen(back, timeout=10) as r:
+        text = r.read(4096).decode('utf-8', 'replace')
+    where = re.search(r'(?m)^space:\s*(\S+)', text)
+    if where and where.group(1) != BELL_SPACE:
+        print('hosted: notice %s was filed in %s, not %s' % (j['id'], where.group(1), BELL_SPACE), flush=True)
+    return int(j['id'])
+
+
+def ring_now():
+    """Tell the keeper of every row she has not been told of, in one line. No name and no address is sent.
+    A row is claimed first (a negative time), so two workers do not both announce it; a claim older than ten
+    minutes is taken as lost and tried again. A failure puts the claim back and waits for the next ring."""
+    t = now()
+    with db() as c:
+        c.execute('BEGIN IMMEDIATE')
+        rows = c.execute("SELECT id, list, house FROM people WHERE told IS NULL OR (told<0 AND told>?)", (-(t - 600),)).fetchall()
+        if not rows:
+            return None
+        ids = [r['id'] for r in rows]
+        c.execute("UPDATE people SET told=? WHERE id IN (%s)" % ','.join('?' * len(ids)), [-t] + ids)
+    houses = sum(1 for r in rows if r['house'])
+    agents = sum(1 for r in rows if r['list'] == 'agents')
+    waiting = len(rows) - houses - agents
+    count = lambda n, one, many: '%d %s' % (n, one if n == 1 else many)
+    parts = [x for n, x in ((houses, count(houses, 'new house made', 'new houses made')),
+                            (waiting, count(waiting, 'new person waiting for a house', 'new people waiting for a house')),
+                            (agents, count(agents, 'new name on the wait list for A House with Agents', 'new names on the wait list for A House with Agents'))) if n]
+    try:
+        post = bell_send('[SIGN-UP] ' + ', '.join(parts), 'From the hosted houses at %s. No name and no address is carried here. '
+                         'The keeper\'s list has them: %s/keeper' % (kit.PUBLIC, kit.PUBLIC))
+    except Exception as e:
+        print('hosted: the sign-up notice was not sent (%s); it will be tried again' % type(e).__name__, flush=True)
+        post = None
+    with db() as c:
+        c.execute("UPDATE people SET told=? WHERE told=? AND id IN (%s)" % ','.join('?' * len(ids)), [post, -t] + ids)
+    return post
+
+
+def ring():
+    """A sign-up never waits on the notice and never fails because of it."""
+    if BELL_URL:
+        threading.Thread(target=ring_now, daemon=True).start()
 
 
 # ---------------------------------------------------------------- Stripe's messages
@@ -316,7 +433,8 @@ def stripe_hook():
         who = obj.get('customer_details') or {}
         email = (who.get('email') or obj.get('customer_email') or '').strip().lower()
         if EMAIL.fullmatch(email):
-            add_person(email, ' '.join((who.get('name') or '').split())[:80], 'memory', 'stripe', obj.get('customer'), obj.get('subscription'))
+            if add_person(email, ' '.join((who.get('name') or '').split())[:80], 'memory', 'stripe', obj.get('customer'), obj.get('subscription')):
+                ring()
     elif kind == 'customer.subscription.deleted':
         with db() as c:
             c.execute("UPDATE people SET status='cancelled', cancelled=? WHERE status IN ('asked','live') AND (stripe_sub=? OR (stripe_sub IS NULL AND stripe_customer=?))",
@@ -380,13 +498,15 @@ def keeper_page():
     s = keeper()
     if not s:
         return page('The keeper’s list', 'login')
+    ring()                                          # a notice that failed earlier is tried again when the keeper looks
     with db() as c:
         rows = [dict(r) for r in c.execute("SELECT * FROM people ORDER BY asked DESC")]
     for r in rows:
         r['shown'], r['day'] = shown(r), time.strftime('%Y-%m-%d', time.gmtime(r['asked']))
     return page('The keeper’s list', 'keeper', people=rows, csrf=s['csrf'], places=PLACES,
                 live=sum(1 for r in rows if r['house']), asked=sum(1 for r in rows if r['list'] == 'memory' and not r['house'] and r['status'] == 'asked'),
-                agents=sum(1 for r in rows if r['list'] == 'agents'))
+                agents=sum(1 for r in rows if r['list'] == 'agents'), bell=bool(BELL_URL),
+                untold=sum(1 for r in rows if r['told'] is None or r['told'] < 0))
 
 
 @app.route('/keeper/make', methods=['POST'])
@@ -394,19 +514,12 @@ def keeper_make():
     p = keeper_act()
     if p['list'] != 'memory' or p['house']:
         abort(409)
-    key = secrets.token_urlsafe(32)
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
-        if c.execute("SELECT COUNT(*) FROM people WHERE house IS NOT NULL").fetchone()[0] >= PLACES:
-            return page('This round is full', 'error', 'All %d houses of this round are made.' % PLACES, 409)
-        pid = kit.new_house((p['name'] + '’s house') if p['name'] else 'A memory house', p['name'])
-        hv = Path(kit.house_json(os.path.join(kit.HOUSES, pid)))
-        cfg = json.loads(hv.read_text(encoding='utf-8'))
-        # A strictly positive fractional limit survives the kit's default fallback and floors to zero bytes.
-        cfg.update(file_max_mb=FILE_LIMIT / 1048576, video_max_mb=0.0000001, house_max_gb=CAP / 1073741824)
-        hv.write_text(json.dumps(cfg, indent=2), encoding='utf-8')
-        c.execute("UPDATE people SET house=?, owner_digest=?, status='live', live=? WHERE id=?", (pid, digest(key), now(), p['id']))
-    return page('The house is made', 'made', code=201, email=p['email'], mine=kit.PUBLIC + '/my/' + key, door=kit.PUBLIC + '/' + pid + '/door.md')
+        made = make_house(c, p)
+    if not made:
+        return page('This round is full', 'error', 'All %d houses of this round are made.' % PLACES, 409)
+    return page('The house is made', 'made', code=201, email=p['email'], mine=kit.PUBLIC + '/my/' + made[1], door=kit.PUBLIC + '/' + made[0] + '/door.md')
 
 
 @app.route('/keeper/newlink', methods=['POST'])
