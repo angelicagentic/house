@@ -261,12 +261,16 @@ class HostedTest(unittest.TestCase):
         hosted.BELL_URL = 'http://127.0.0.1:%d/bulletin/quick_post' % srv.server_port
         try:
             self.assertEqual(hosted.bell_send('[SIGN-UP] 1 new house made', 'A body.'), 4242)
+            hosted.BELL_UNDER = '77'                                    # with a standing post named, the notice is a reply under it
+            hosted.bell_send('[SIGN-UP] 1 new house made', 'A body.')
         finally:
-            hosted.BELL_URL = old
+            hosted.BELL_URL, hosted.BELL_UNDER = old, ''
             srv.shutdown(); srv.server_close()
         self.assertEqual(seen[0][1]['space'], ['signals'])
         self.assertEqual(seen[0][1]['headline'], ['[SIGN-UP] 1 new house made'])
         self.assertEqual(seen[1][0], '/api/post/4242')
+        self.assertNotIn('reply_to', seen[0][1])
+        self.assertEqual(seen[2][1]['reply_to'], ['77'])
 
     def test_a_list_from_before_the_notice(self):
         """A list made by the earlier build gains the new column, and its people are not announced late."""

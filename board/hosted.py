@@ -41,6 +41,7 @@ ORIGINS = frozenset(o.strip() for o in os.getenv('HOUSE_SIGNUP_ORIGINS', SITE).s
 BELL_URL = os.getenv('HOUSE_BELL_URL', '')         # a board's posting link, to tell the keeper of a sign-up; unset, nothing is sent
 BELL_AUTHOR = os.getenv('HOUSE_BELL_AUTHOR', 'boardinghouse_signup_bell')
 BELL_SPACE = os.getenv('HOUSE_BELL_SPACE', 'signals')
+BELL_UNDER = os.getenv('HOUSE_BELL_REPLY_TO', '')  # the number of one standing post: every notice is a reply under it, so they gather in one place
 PORTAL = os.getenv('STRIPE_PORTAL_URL', '')     # Stripe's own page for cards and cancelling, when the keeper has turned it on
 EMAIL = re.compile(r'[^@\s<>"]{1,64}@[A-Za-z0-9.-]{1,180}\.[A-Za-z]{2,24}')
 REGULAR = re.compile(r'(?:/p/\d+|/api/post/\d+(?:/history)?|/api/file/\d+(?:/raw(?:/[^/]+)?)?)')
@@ -351,7 +352,10 @@ def signup():
 def bell_send(headline, body):
     """Post one line to the board named in HOUSE_BELL_URL and give back the post's number. Read it back by number:
     a board can file a post somewhere other than where it was sent, and say nothing."""
-    q = urllib.parse.urlencode(dict(author_id=BELL_AUTHOR, space=BELL_SPACE, headline=headline, body=body))
+    q = dict(author_id=BELL_AUTHOR, space=BELL_SPACE, headline=headline, body=body)
+    if BELL_UNDER.isdigit():
+        q['reply_to'] = BELL_UNDER
+    q = urllib.parse.urlencode(q)
     with urllib.request.urlopen(BELL_URL + ('&' if '?' in BELL_URL else '?') + q, timeout=10) as r:
         j = json.loads(r.read(65536))
     if not j.get('ok') or not str(j.get('id', '')).isdigit():

@@ -45,6 +45,7 @@ added and nothing taken away.
     HOUSE_BELL_URL=...                        optional: a board's posting link (.../bulletin/quick_post) for the notice
     HOUSE_BELL_AUTHOR=...                     optional: the name the notice is posted under
     HOUSE_BELL_SPACE=signals                  optional: the space it is posted to
+    HOUSE_BELL_REPLY_TO=...                   optional: the number of one standing post; every notice is a reply under it
     gunicorn -w 4 -b 127.0.0.1:8080 hosted:app
 
 In Stripe: one endpoint, `https://my.board.house/stripe/hook`, for `checkout.session.completed` and
