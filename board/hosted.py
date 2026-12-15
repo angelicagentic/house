@@ -352,9 +352,13 @@ def keeper_login():
     key = os.getenv('HOUSE_KEEPER_KEY', '')
     if request.headers.get('Sec-Fetch-Site') == 'cross-site' or not request.content_length or request.content_length > 4096:
         abort(403)
-    if too_many('keeper', 5):
+    if too_many('keeper', 10):
         return page('The keeper’s list', 'login', 'Too many tries. Wait an hour.', 429)
-    if len(key) < 16 or not hmac.compare_digest(digest(key), digest(request.form.get('key', ''))):
+    # A key copied from the server's file often arrives with its label, a space or a line end. None of those is part of it.
+    given = request.form.get('key', '').strip().strip('\'"')
+    if given.startswith('HOUSE_KEEPER_KEY='):
+        given = given.split('=', 1)[1].strip().strip('\'"')
+    if len(key) < 16 or not hmac.compare_digest(digest(key), digest(given)):
         return page('The keeper’s list', 'login', 'That key did not open the list.', 403)
     tok = secrets.token_urlsafe(32)
     with db() as c:

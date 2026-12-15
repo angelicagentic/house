@@ -84,6 +84,11 @@ class HostedTest(unittest.TestCase):
     def test_keeper_key(self):
         self.assertIn(b'Keeper key', self.c.get('/keeper').data)
         self.assertEqual(self.c.post('/keeper/login', data={'key': 'not the key at all'}).status_code, 403)
+        key = os.environ['HOUSE_KEEPER_KEY']
+        for pasted in ('HOUSE_KEEPER_KEY=' + key, '  ' + key + ' \n', 'HOUSE_KEEPER_KEY=' + key + '\r\n', '"' + key + '"'):    # as a person pastes it
+            self.assertEqual(hosted.app.test_client().post('/keeper/login', data={'key': pasted}).status_code, 303)
+        self.assertEqual(self.c.post('/keeper/login', data={'key': key + 'x'}).status_code, 403)
+        self.assertEqual(self.c.post('/keeper/login', data={'key': 'HOUSE_KEEPER_KEY='}).status_code, 403)
         self.assertEqual(self.c.get('/keeper/list.csv').status_code, 403)
         email, _ = self.ask()
         self.assertEqual(self.c.post('/keeper/make', data={'id': self.row(email)['id']}).status_code, 403)
